@@ -35,7 +35,21 @@ def get_skill_gap(role_id, user_skills):
     missing_skills = sorted(role_skills - user_skills_set)
     missing_tech = sorted(role_tech - user_skills_set)
 
+    SOFT_SKILLS = {
+    "communication", "teamwork", "leadership", "coordination",
+    "critical thinking", "active listening", "problem solving",
+    "time management", "adaptability"
+    }
+
+    missing_skills_raw = role_skills - user_skills_set
+
+    soft_skills = sorted([s for s in missing_skills_raw if s in SOFT_SKILLS])
+    hard_skills = sorted([s for s in missing_skills_raw if s not in SOFT_SKILLS])
+
+    missing_tech = sorted(role_tech - user_skills_set)
+
     return {
-        "missing_skills": missing_skills[:5],
-        "missing_technologies": missing_tech[:5]
+        "missing_skills": hard_skills[:5],
+        "missing_technologies": missing_tech[:5],
+        "soft_skills": soft_skills[:5]
     }

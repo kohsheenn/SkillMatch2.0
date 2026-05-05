@@ -1,0 +1,521 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Commissioner:wght@300;400;500;600;700&display=swap');
+
+.rm-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80px 24px 120px;
+  box-sizing: border-box;
+  font-family: 'Commissioner', sans-serif;
+  color: #e6edf3;
+  /* allow the roadmap area to scroll smoothly on desktop and mobile */
+  max-height: calc(100vh - 0px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* iOS momentum scroll */
+  overscroll-behavior: contain;
+}
+
+/* Full-screen fixed layout when viewing a generated roadmap */
+.rm-wrapper.roadmap-view {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  width: 100%;
+  max-width: none;
+  padding: 100px 28px 40px; /* leave room for any fixed nav */
+  box-sizing: border-box;
+  background: transparent;
+  z-index: 1500;
+}
+
+.rm-back-btn {
+  position: fixed;
+  top: 20px; left: 20px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255,255,255,0.08);
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.2s;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+.rm-back-btn:hover { background: rgba(255,255,255,0.16); transform: scale(1.04); }
+
+/* ── LOADING SCREEN ─ */
+.rm-loading-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-family: 'Commissioner', sans-serif;
+  color: white;
+  text-align: center;
+  padding: 40px;
+}
+
+.rm-spinner {
+  width: 56px; height: 56px;
+  border: 3px solid rgba(255,255,255,0.1);
+  border-top-color: #6366f1;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.rm-loading-title { font-size: 24px; font-weight: 600; margin: 0; }
+.rm-loading-sub   { font-size: 15px; opacity: 0.55; margin: 0; max-width: 460px; }
+
+.rm-loading-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 12px;
+}
+.rm-step {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  background: rgba(99,102,241,0.15);
+  border: 1px solid rgba(99,102,241,0.3);
+  color: #a5b4fc;
+  animation: pulse 1.6s ease infinite;
+}
+.rm-step-arrow { font-size: 18px; opacity: 0.4; }
+@keyframes pulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+
+/* ── FORM CARD  */
+.rm-form-card {
+  width: 100%;
+  max-width: 100%;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
+  padding: 48px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.rm-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 42px;
+  text-align: center;
+  margin: 0 0 4px;
+  letter-spacing: -0.5px;
+}
+
+/* ── FORM SECTIONS ── */
+.rm-section { display: flex; flex-direction: column; gap: 14px; }
+
+.rm-step-label {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rm-step-num {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+.rm-step-hint {
+  font-size: 12px;
+  opacity: 0.45;
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+.rm-search-row { display: flex; gap: 10px; }
+
+.rm-input, .rm-select {
+  flex: 1;
+  padding: 11px 14px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  color: white;
+  font-size: 15px;
+  outline: none;
+  font-family: 'Commissioner', sans-serif;
+  transition: border 0.2s;
+}
+.rm-input:focus, .rm-select:focus { border-color: rgba(99,102,241,0.5); }
+.rm-input::placeholder { color: rgba(255,255,255,0.3); }
+.rm-select option { background: #0d1b2e; }
+
+.rm-selected-role {
+  font-size: 14px;
+  color: #6ee7b7;
+  padding: 6px 12px;
+  background: rgba(16,185,129,0.08);
+  border: 1px solid rgba(16,185,129,0.2);
+  border-radius: 8px;
+  display: inline-block;
+}
+
+/* ── SKILL CHIPS  */
+.rm-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rm-chip {
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.06);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rm-chip:hover { background: rgba(255,255,255,0.12); }
+.rm-chip.active {
+  background: rgba(99,102,241,0.25);
+  border-color: #6366f1;
+  color: #c7d2fe;
+}
+.rm-chip-check { font-size: 11px; color: #818cf8; }
+.rm-chip-custom { position: relative; }
+.rm-chip-remove {
+  margin-left: 6px;
+  opacity: 0.6;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+.rm-chip-remove:hover { opacity: 1; }
+
+/* ── GENERATE BUTTON  */
+.rm-gen-btn {
+  align-self: center;
+  padding: 14px 40px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+  box-shadow: 0 0 24px rgba(99,102,241,0.4);
+  font-family: 'Commissioner', sans-serif;
+}
+.rm-gen-btn:hover { transform: scale(1.05); box-shadow: 0 0 36px rgba(99,102,241,0.55); }
+
+.rm-error {
+  color: #f87171;
+  font-size: 14px;
+  text-align: center;
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+
+/* ROADMAP VIEW*/
+.roadmap-view { align-items: stretch; width: 100%; }
+
+/* Header */
+.rm-roadmap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.rm-roadmap-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 34px;
+  margin: 0 0 8px;
+}
+.rm-roadmap-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.rm-role-tag {
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  font-size: 13px;
+}
+.rm-track-tag {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.rm-header-actions { display: flex; gap: 10px; }
+.rm-action-btn {
+  padding: 9px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.07);
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+  font-family: 'Commissioner', sans-serif;
+}
+.rm-action-btn:hover { background: rgba(255,255,255,0.14); transform: scale(1.04); }
+
+/* LinUCB badge */
+.rl-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid;
+  background: rgba(0,0,0,0.2);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  margin-bottom: 20px;
+  width: fit-content;
+  opacity: 0.85;
+}
+.rl-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  animation: pulse 1.5s ease infinite;
+  flex-shrink: 0;
+}
+
+/* Progress bar */
+.rm-progress-block {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 16px 22px;
+  margin-bottom: 20px;
+}
+.rm-progress-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  opacity: 0.7;
+  margin-bottom: 10px;
+}
+.rm-progress-track {
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.rm-progress-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.5s ease;
+}
+
+/* Skill gap chips */
+.rm-gap-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+.rm-gap-label { font-size: 12px; opacity: 0.45; text-transform: uppercase; letter-spacing: 0.4px; }
+.rm-gap-chip {
+  font-size: 12px;
+  padding: 3px 11px;
+  border-radius: 20px;
+}
+.rm-gap-chip.skill {
+  background: rgba(239,68,68,0.12);
+  border: 1px solid rgba(239,68,68,0.25);
+  color: #fca5a5;
+}
+.rm-gap-chip.tech {
+  background: rgba(245,158,11,0.12);
+  border: 1px solid rgba(245,158,11,0.25);
+  color: #fcd34d;
+}
+
+/* ── PHASES ─ */
+.rm-phases {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.rm-phase {
+  position: relative;
+  padding-bottom: 50px;
+}
+
+/* Vertical connector between phases */
+.rm-phase-connector {
+  position: absolute;
+  left: 22px;
+  top: 60px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.15), rgba(255,255,255,0.03));
+}
+
+/* Phase header row */
+.rm-phase-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.rm-phase-icon {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+.rm-phase-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.rm-phase-progress-label {
+  font-size: 12px;
+  opacity: 0.45;
+  margin-top: 2px;
+}
+.rm-phase-bar-wrap { margin-left: auto; width: 120px; }
+.rm-phase-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.rm-phase-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+/* ── TASK BUBBLES ─── */
+.rm-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding-left: 58px;   /* align with phase title, past the icon */
+}
+
+.rm-bubble {
+  width: 180px;
+  min-height: 140px;
+  border-radius: 14px;
+  border: 1px solid rgba(148,163,184,0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  padding: 16px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: none;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.rm-bubble:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(2,6,23,0.6);
+}
+
+.rm-bubble.done {
+  background: rgba(16,185,129,0.08);
+  border-color: rgba(16,185,129,0.25);
+}
+
+.rm-bubble-status {
+  margin-bottom: 8px;
+}
+.rm-bubble-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: #10b981;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+.rm-bubble-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.rm-bubble-task {
+  font-size: 14px;
+  color: #e2e8f0;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+.rm-bubble-duration {
+  font-size: 12px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* ── COMPLETION BANNER  */
+.rm-completion-banner {
+  margin-top: 40px;
+  padding: 20px 32px;
+  border-radius: 16px;
+  background: rgba(16,185,129,0.12);
+  border: 1px solid rgba(16,185,129,0.3);
+  color: #34d399;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(10px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── PRINT ── */
+@media print {
+  .rm-back-btn, .rm-header-actions, .rl-badge { display: none; }
+  .rm-wrapper { padding: 20px; background: white; color: black; }
+  .rm-bubble { border-color: #333 !important; background: #f9f9f9 !important; }
+}

@@ -1,0 +1,459 @@
+import { useRef, useState } from "react";
+import "./App.css";
+import Features from "./Features";
+import KnowMore from "./KnowMore";
+
+import {
+  submitSurveyAPI,
+  getRecommendationsAPI,
+  generateRoadmapAPI,
+} from "./api/api";
+
+// ─── Survey questions matching backend option IDs exactly ───────────────────
+const [questions, setQuestions] = useState([]);
+
+useEffect(() => {
+  fetch("http://127.0.0.1:8000/survey")
+    .then(res => res.json())
+    .then(data => setQuestions(data));
+}, []);
+
+// ─── Chatbot system prompt (mirrors chatbot.py) ──────────────────────────────
+const CHATBOT_SYSTEM_PROMPT = `You are SkillMatch Assistant — an expert IT career advisor embedded in SkillMatch 2.0.
+
+Your role:
+- Help users understand their career options in IT/software
+- Explain role recommendations, skill gaps, and roadmaps in plain language
+- Answer questions about the system (survey, recommendations, RL ranking, roadmaps)
+- Give motivating, actionable career advice
+
+The system covers these IT tracks:
+backend, frontend, fullstack, data_engineering, data_science, ai_ml,
+cloud_devops, cybersecurity, networking, systems
+
+Keep answers concise (under 200 words). Be friendly, direct, and encouraging.`;
+
+// ─── Helper ───
+function trackColor(track) {
+  const map = {
+    backend: "#6366f1", frontend: "#06b6d4", fullstack: "#8b5cf6",
+    data_engineering: "#f59e0b", data_science: "#10b981",
+    ai_ml: "#ec4899", cloud_devops: "#3b82f6",
+    cybersecurity: "#ef4444", networking: "#f97316", systems: "#84cc16",
+  };
+  return map[track] || "#94a3b8";
+}
+
+export default function App() {
+  const [step, setStep]   = useState("home");   // home | survey | roadmap | chatbot
+  const [page, setPage]   = useState("home");   // home | features | knowmore
+  const [animate, setAnimate] = useState(false);
+
+  // ── Survey state
+  const [userId,   setUserId]   = useState(1);
+  const [qIndex,   setQIndex]   = useState(0);
+  const [selected, setSelected] = useState({});   // { qIndex: Set<optionId> }
+  const [submitting, setSubmitting] = useState(false);
+  const [surveyError, setSurveyError] = useState("");
+
+  // ── Recommendation / roadmap state
+  const [recs,      setRecs]      = useState(null);
+  const [recLoading,setRecLoading]= useState(false);
+  const [recError,  setRecError]  = useState("");
+  const [roadmapResult, setRoadmapResult] = useState(null);
+  const [roadmapLoading, setRoadmapLoading] = useState(false);
+
+  // ── Chatbot state
+  const [chatMessages, setChatMessages] = useState([
+    { role: "bot", text: "Hi! I'm your SkillMatch Assistant 🚀 Ask me anything about IT careers, or type /survey, /recommend, or /roadmap." }
+  ]);
+  const [chatInput, setChatInput]   = useState("");
+  const [chatLoading, setChatLoading] = useState(false);
+  const chatEndRef = useRef(null);
+
+  // ════════ Navigation helpers ════════════════════════════════════════════
+  const goTo = (targetPage) => {
+    setAnimate(true);
+    setTimeout(() => { setPage(targetPage); setAnimate(false); }, 400);
+  };
+
+  const resetSurvey = () => {
+    setQIndex(0);
+    setSelected({});
+    setSurveyError("");
+    setRecs(null);
+    setRoadmapResult(null);
+  };
+
+  // ════════ Survey logic ══════════════════════════════════════════════════
+  const toggleOption = (optId) => {
+    const q = questions[qIndex];
+    setSelected(prev => {
+      const cur = new Set(prev[qIndex] || []);
+      if (q.multi) {
+        cur.has(optId) ? cur.delete(optId) : cur.add(optId);
+      } else {
+        cur.clear(); cur.add(optId);
+      }
+      return { ...prev, [qIndex]: cur };
+    });
+  };
+
+  const allSelectedIds = () =>
+    Object.values(selected).flatMap(s => [...s]);
+
+  const submitSurvey = async () => {
+  const optionIds = allSelectedIds();
+
+  if (optionIds.length === 0) {
+    setSurveyError("Please answer at least one question.");
+    return;
+  }
+
+  setSubmitting(true);
+  setSurveyError("");
+
+  try {
+    await submitSurveyAPI(userId, optionIds);
+    setStep("results");
+  } catch (e) {
+    setSurveyError(e.message);
+  } finally {
+    setSubmitting(false);
+  }
+  };
+
+  // ════════ Recommendations ═══════════════════════════════════════════════
+  const fetchRecommendations = async () => {
+  setRecLoading(true);
+  setRecError("");
+
+  try {
+    const data = await getRecommendationsAPI(userId);
+    setRecs(data);
+  } catch (e) {
+    setRecError(e.message);
+  } finally {
+    setRecLoading(false);
+  }
+  };
+
+  // ════════ Roadmap ════════════════════════════════════════════════════════
+  const generateRoadmap = async () => {
+  setRoadmapLoading(true);
+
+  try {
+    const data = await generateRoadmapAPI(userId);
+    setRoadmapResult(data);
+  } catch (e) {
+    setRoadmapResult({ error: e.message });
+  } finally {
+    setRoadmapLoading(false);
+  }
+  };
+
+  // ════════ Chatbot ════════════════════════════════════════════════════════
+  const sendChat = async () => {
+    const msg = chatInput.trim();
+    if (!msg || chatLoading) return;
+    setChatInput("");
+    const userMsg = { role: "user", text: msg };
+    setChatMessages(prev => [...prev, userMsg]);
+    setChatLoading(true);
+
+    // ── handle slash commands locally ──
+    const cmd = msg.toLowerCase();
+    if (cmd === "/survey" || cmd === "survey") {
+      setChatMessages(prev => [...prev, { role: "bot", text: "Starting survey! Close this chat and click the Survey card in Features." }]);
+      setChatLoading(false);
+      return;
+    }
+    if (cmd === "/recommend" || cmd === "recommend") {
+      setChatMessages(prev => [...prev, { role: "bot", text: `Fetching recommendations for user ${userId}…` }]);
+      try {
+        const res = await fetch(`${API_BASE}/recommend/${userId}`);
+        const data = await res.json();
+        const recs = data.recommendations || [];
+        const text = recs.length
+          ? recs.map((r, i) => `${i + 1}. **${r.role}** (${r.track}) — ${Math.round(r.confidence * 100)}% match\n   ${r.why || ""}`).join("\n\n")
+          : "No recommendations yet — take the survey first!";
+        setChatMessages(prev => [...prev, { role: "bot", text }]);
+      } catch {
+        setChatMessages(prev => [...prev, { role: "bot", text: "Could not reach backend. Is FastAPI running?" }]);
+      }
+      setChatLoading(false);
+      return;
+    }
+    if (cmd === "/roadmap" || cmd === "roadmap") {
+      setChatMessages(prev => [...prev, { role: "bot", text: `Generating roadmap for user ${userId}… (this may take a moment)` }]);
+      try {
+        const res = await fetch(`${API_BASE}/roadmap/generate/${userId}`, { method: "POST" });
+        const data = await res.json();
+        setChatMessages(prev => [...prev, { role: "bot", text: data.message || JSON.stringify(data) }]);
+      } catch {
+        setChatMessages(prev => [...prev, { role: "bot", text: "Roadmap generation failed. Check backend." }]);
+      }
+      setChatLoading(false);
+      return;
+    }
+
+    // ── free-text → Gemini via Anthropic API proxy ──
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: CHATBOT_SYSTEM_PROMPT,
+          messages: [
+            ...chatMessages
+              .filter(m => m.role === "user" || (m.role === "bot" && m.text !== chatMessages[0].text))
+              .map(m => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
+            { role: "user", content: msg },
+          ],
+        }),
+      });
+      const data = await response.json();
+      const reply = data.content?.[0]?.text || "Sorry, I couldn't get a response.";
+      setChatMessages(prev => [...prev, { role: "bot", text: reply }]);
+    } catch (e) {
+      setChatMessages(prev => [...prev, { role: "bot", text: "Chat error: " + e.message }]);
+    } finally {
+      setChatLoading(false);
+      setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
+    }
+  };
+
+  // ════════════════════════════════════════════════════════════════════════
+  // RENDER: CHATBOT
+  // ════════════════════════════════════════════════════════════════════════
+  if (step === "chatbot") {
+    return (
+      <div className="chatbot-page">
+        <button className="back-home-btn" onClick={() => { setStep("home"); setPage("features"); }}>← Back</button>
+
+        <div className="chatbot-header">
+          <div className="chatbot-avatar">✨</div>
+          <div>
+            <div className="chatbot-name">SkillMatch Assistant</div>
+            <div className="chatbot-subtitle">AI Career Advisor · User #{userId}</div>
+          </div>
+          <div className="chatbot-status-dot" />
+        </div>
+
+        <div className="chatbot-messages">
+          {chatMessages.map((m, i) => (
+            <div key={i} className={`chat-bubble ${m.role === "user" ? "user-bubble" : "bot-bubble"}`}>
+              {m.role === "bot" && <div className="bot-icon">SM</div>}
+              <div className="bubble-text">{m.text}</div>
+            </div>
+          ))}
+          {chatLoading && (
+            <div className="chat-bubble bot-bubble">
+              <div className="bot-icon">SM</div>
+              <div className="bubble-text typing-dots"><span/><span/><span/></div>
+            </div>
+          )}
+          <div ref={chatEndRef} />
+        </div>
+
+        <div className="chatbot-commands">
+          {["/survey", "/recommend", "/roadmap"].map(cmd => (
+            <button key={cmd} className="cmd-chip" onClick={() => { setChatInput(cmd); }}>
+              {cmd}
+            </button>
+          ))}
+        </div>
+
+        <div className="chatbot-input-row">
+          <input
+            className="chatbot-input"
+            value={chatInput}
+            onChange={e => setChatInput(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && sendChat()}
+            placeholder="Ask about careers, skills, roadmaps…"
+          />
+          <button className="chatbot-send" onClick={sendChat} disabled={chatLoading}>
+            {chatLoading ? "…" : "➤"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // RENDER: SURVEY
+  // ════════════════════════════════════════════════════════════════════════
+  if (step === "survey") {
+    const q = questions[qIndex];
+    const curSel = selected[qIndex] || new Set();
+    const isLast = qIndex === questions.length - 1;
+
+    return (
+      <div className="survey-container">
+        <button className="back-home-btn" onClick={() => { resetSurvey(); setStep("home"); setPage("features"); }}>← Back</button>
+
+        {/* User ID input */}
+        <div className="user-id-row">
+          <label>User ID:</label>
+          <input
+            type="number"
+            className="user-id-input"
+            value={userId}
+            onChange={e => setUserId(Number(e.target.value))}
+            min={1}
+          />
+        </div>
+
+        {/* Progress bar */}
+        <div className="survey-progress-track">
+          <div className="survey-progress-fill" style={{ width: `${((qIndex + 1) / SURVEY_QUESTIONS.length) * 100}%` }} />
+        </div>
+        <div className="survey-counter">Question {qIndex + 1} / {SURVEY_QUESTIONS.length}</div>
+
+        <h2 className="survey-question">{q.text}</h2>
+        {q.multi && <p className="survey-hint">Select all that apply</p>}
+
+        <div className="survey-options">
+          {q.options.map(opt => (
+            <button
+              key={opt.id}
+              className={`option-btn ${curSel.has(opt.id) ? "option-selected" : ""}`}
+              onClick={() => toggleOption(opt.id)}
+            >
+              <span className="opt-check">{curSel.has(opt.id) ? "✓" : ""}</span>
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        {surveyError && <p className="survey-error">{surveyError}</p>}
+
+        <div className="nav-buttons">
+          <button disabled={qIndex === 0} onClick={() => setQIndex(qIndex - 1)}>← Previous</button>
+
+          {!isLast ? (
+            <button onClick={() => setQIndex(qIndex + 1)}>Next →</button>
+          ) : (
+            <button className="submit-btn" onClick={submitSurvey} disabled={submitting}>
+              {submitting ? "Submitting…" : "Submit Survey ✓"}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // RENDER: RESULTS (post-survey)
+  // ════════════════════════════════════════════════════════════════════════
+  if (step === "results") {
+    return (
+      <div className="results-page">
+        <button className="back-home-btn" onClick={() => { resetSurvey(); setStep("home"); setPage("features"); }}>← Back</button>
+
+        <div className="results-inner">
+          <div className="results-success-badge">✓ Survey Submitted</div>
+          <h1 className="results-title">Great job, User #{userId}!</h1>
+          <p className="results-sub">Your responses are saved. Get your AI-powered role recommendations or generate your personalised roadmap.</p>
+
+          <div className="results-actions">
+            <button className="action-btn primary" onClick={fetchRecommendations} disabled={recLoading}>
+              {recLoading ? "Analysing…" : "🎯 Get Recommendations"}
+            </button>
+            <button className="action-btn secondary" onClick={generateRoadmap} disabled={roadmapLoading}>
+              {roadmapLoading ? "Generating…" : "🗺️ Generate Roadmap"}
+            </button>
+          </div>
+
+          {recError && <p className="survey-error">{recError}</p>}
+
+          {/* Recommendations */}
+          {recs?.recommendations && (
+            <div className="recs-list">
+              <h2 className="recs-heading">Your Top Role Matches</h2>
+              {recs.recommendations.map((r, i) => (
+                <div key={i} className="rec-card">
+                  <div className="rec-rank">#{i + 1}</div>
+                  <div className="rec-body">
+                    <div className="rec-top-row">
+                      <span className="rec-role">{r.role}</span>
+                      <span className="rec-track-badge" style={{ background: trackColor(r.track) + "22", color: trackColor(r.track), border: `1px solid ${trackColor(r.track)}44` }}>{r.track}</span>
+                      <span className="rec-conf">{Math.round(r.confidence * 100)}% match</span>
+                    </div>
+                    {r.why && <p className="rec-why">{r.why}</p>}
+                    {r.skill_gap?.missing_skills?.length > 0 && (
+                      <div className="rec-gap">
+                        <span className="gap-label">Missing skills:</span>
+                        {r.skill_gap.missing_skills.map((s, j) => <span key={j} className="gap-tag">{s}</span>)}
+                      </div>
+                    )}
+                    {r.skill_gap?.missing_technologies?.length > 0 && (
+                      <div className="rec-gap">
+                        <span className="gap-label">Missing tech:</span>
+                        {r.skill_gap.missing_technologies.map((t, j) => <span key={j} className="gap-tag tech">{t}</span>)}
+                      </div>
+                    )}
+                    {r.roadmap?.length > 0 && (
+                      <div className="rec-roadmap-steps">
+                        <span className="gap-label">Learning steps:</span>
+                        <ol>
+                          {r.roadmap.map((step, j) => <li key={j}>{step}</li>)}
+                        </ol>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Roadmap result */}
+          {roadmapResult && (
+            <div className="roadmap-result-box">
+              {roadmapResult.error
+                ? <p className="survey-error">Roadmap error: {roadmapResult.error}</p>
+                : <p className="roadmap-saved-msg">✓ {roadmapResult.message || "Roadmap saved to database!"}</p>
+              }
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // RENDER: DEFAULT UI (home / features / knowmore)
+  // ════════════════════════════════════════════════════════════════════════
+  return (
+    <>
+      {page !== "features" && page !== "knowmore" && (
+        <div className="navbar">
+          <div className="logo">SkillMatch</div>
+          <div className="nav-links">
+            <span onClick={() => { setStep("home"); setPage("home"); }}>Home</span>
+            <span onClick={() => goTo("features")}>Features</span>
+            <span onClick={() => goTo("knowmore")}>Know More</span>
+          </div>
+        </div>
+      )}
+
+      {page === "features" && <Features setPage={setPage} setStep={setStep} />}
+      {page === "knowmore" && <KnowMore setPage={setPage} setStep={setStep} />}
+
+      {page === "home" && step === "home" && (
+        <div className={`app-container ${animate ? "fade-out" : "fade-in"}`}>
+          <div className="hero">
+            <h1>Your Career, <span>Our Guidance</span><br />— Let's Build Together</h1>
+            <p>Discover your ideal path with smart insights and personalised roadmaps</p>
+            <div className="btn-group">
+              <button onClick={() => goTo("features")}>Explore Features</button>
+              <button onClick={() => goTo("knowmore")}>Know More</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

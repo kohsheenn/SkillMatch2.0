@@ -1,0 +1,143 @@
+.cb-wrapper {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: url('../assets/hero.png') no-repeat center center; /* Using your hero bg */
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.cb-container {
+  width: 90%;
+  max-width: 800px;
+  height: 600px;
+  background: rgba(30, 30, 30, 0.6);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Header Styles */
+.cb-header {
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cb-home-btn {
+  background: #2563eb;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.cb-header-info h2 { color: white; font-size: 16px; margin: 0; }
+.cb-header-info p { color: #a3a3a3; font-size: 12px; margin: 2px 0 0; }
+
+/* Chat Body */
+.cb-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cb-msg-row { display: flex; gap: 12px; align-items: flex-start; }
+.cb-msg-row.user { flex-direction: row-reverse; }
+
+.cb-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: bold; flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.cb-bubble {
+  max-width: 80%;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e5e5e5;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Footer & Inputs */
+.cb-footer {
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.cb-suggestions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.cb-suggestions button {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #d1d1d1;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cb-suggestions button:hover { background: #2563eb; color: white; }
+
+.cb-input-area {
+  display: flex;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 8px 8px 8px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cb-input-area input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: white;
+  outline: none;
+  font-size: 14px;
+}
+
+.cb-send-btn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Typing Animation */
+.cb-typing span {
+  width: 6px; height: 6px; background: #888;
+  border-radius: 50%; display: inline-block; margin-right: 4px;
+  animation: cb-blink 1.4s infinite;
+}
+@keyframes cb-blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }

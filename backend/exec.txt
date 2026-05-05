@@ -7,3 +7,5 @@ psql -d skillmatch -f scripts/schema.sql
 export DB_URL="postgresql:///skillmatch"
 
 python scripts/run.py
+
+uvicorn main:app --reload

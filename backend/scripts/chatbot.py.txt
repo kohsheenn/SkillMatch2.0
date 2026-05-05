@@ -1,0 +1,27 @@
+# scripts/chatbot.py
+
+from scripts.services.chat_wrapper import get_chat_reply
+
+
+# Dummy initializer (keeps your main.py stable)
+def init_gemini():
+    return None
+
+
+# Main interface used by FastAPI
+def ask_llm(model, system_prompt, message, history=None):
+    try:
+        response = get_chat_reply(message)
+
+        # If wrapper returns dict
+        if isinstance(response, dict):
+            return response.get("reply", "")
+
+        return str(response)
+
+    except Exception as e:
+        return f"Chatbot error: {str(e)}"
+
+
+# Optional system prompt (used in main.py)
+SYSTEM_PROMPT = "You are a helpful AI career assistant for SkillMatch."
