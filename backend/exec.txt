@@ -9,3 +9,5 @@ export DB_URL="postgresql:///skillmatch"
 python scripts/run.py
 
 uvicorn main:app --reload
+
+python3 -m uvicorn main:app --reload

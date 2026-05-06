@@ -111,14 +111,9 @@ def login(payload: dict):
     finally:
         conn.close()
 
-
 # ══
-# SURVEY
-# ══
-
 @app.get("/survey")
 def get_survey():
-    """Return all questions + options from the DB (used by frontend survey)."""
     conn = get_connection()
     cur  = conn.cursor()
     cur.execute("""
@@ -133,12 +128,12 @@ def get_survey():
     survey = {}
     for q_id, question, opt_id, opt_text in rows:
         if q_id not in survey:
-            survey[q_id] = {"question": question, "options": []}
+            # ✅ FIX: Explicitly add 'id' so Survey_2.jsx can find it
+            survey[q_id] = {"id": q_id, "question": question, "options": []}
         if opt_id is not None:
             survey[q_id]["options"].append({"id": opt_id, "label": opt_text})
 
     return list(survey.values())
-
 
 @app.post("/submit-survey")
 def submit_survey(data: SurveySubmission):

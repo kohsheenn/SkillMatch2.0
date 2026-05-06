@@ -1,8 +1,8 @@
 import { useState } from "react";
 import "./Features.css";
 
-function Features({ setPage, setStep }) {
-
+function Features({ setPage, setStep, goTo }) {
+  
   const features = [
     { title: "Chatbot", desc: "AI career assistant", action: "chatbot" },
     { title: "Roadmap", desc: "Generate roadmap", action: "roadmap" },
@@ -28,28 +28,20 @@ function Features({ setPage, setStep }) {
   const handleClick = async (action) => {
     setAnimate(true);
 
-    if (action === "roadmap") {
+    // ✅ FIX: Use else-if for all branches so only one fires
+    if (action === "survey") {
       setTimeout(() => {
-        // Updated to trigger the roadmap step in App.jsx[cite: 13]
-        setStep("roadmap");
-        setPage("home");
+        goTo("survey");
         setAnimate(false);
       }, 400);
-    }
-
-    else if (action === "survey") {
+    } else if (action === "roadmap") {
       setTimeout(() => {
-        setStep("survey");
-        setPage("home");
+        goTo("roadmap");
         setAnimate(false);
       }, 400);
-    }
-
-    else if (action === "chatbot") {
+    } else if (action === "chatbot") {
       setTimeout(() => {
-        // Redirecting to your external HTML file as requested[cite: 13]
-        setStep("chatbot");
-        setPage("home");
+        goTo("chatbot");
         setAnimate(false);
       }, 400);
     }

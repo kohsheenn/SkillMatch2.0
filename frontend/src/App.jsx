@@ -9,6 +9,7 @@ import Auth     from "./pages/Auth";
 import Survey   from "./pages/Survey";
 import Chatbot  from "./pages/Chatbot";
 import Roadmap  from "./pages/Roadmap";
+import Results from "./pages/Results";
 
 function App() {
 

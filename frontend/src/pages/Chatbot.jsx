@@ -40,8 +40,13 @@ function Chatbot({ setStep, userId }) {
     setUserInput("");
     setLoading(true);
 
+    // Build history from current messages (exclude the greeting, only real exchanges)
+    const history = messages
+      .filter(m => m.role === "user" || m.role === "bot")
+      .map(m => ({ role: m.role === "bot" ? "assistant" : "user", text: m.text }));
+
     try {
-      const res = await sendChatMessage(trimmed, userId);
+      const res = await sendChatMessage(trimmed, history);
       setMessages([...newMsgs, { role: "bot", text: res.reply }]);
     } catch (err) {
       setMessages([...newMsgs, { role: "bot", text: "⚠️ Error connecting to AI." }]);

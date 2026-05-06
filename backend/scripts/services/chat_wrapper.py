@@ -1,11 +1,9 @@
 # scripts/services/chat_wrapper.py
-
 from scripts.chatbot import ask_llm, init_gemini, SYSTEM_PROMPT
-
 
 model = None
 
-def get_chat_reply(message: str):
+def get_chat_reply(message: str, history=None):
     global model
 
     try:
@@ -16,7 +14,7 @@ def get_chat_reply(message: str):
             model,
             SYSTEM_PROMPT,
             message,
-            history=None
+            history=history or []
         )
 
         return {"reply": reply}

@@ -1,12 +1,20 @@
 import os
 import json
-import google.generativeai as genai
+from pathlib import Path
 from dotenv import load_dotenv
+from google import genai
 
-load_dotenv()
+env_path = Path(__file__).parent / ".env"
 
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+load_dotenv(dotenv_path=env_path)
 
+# Gemini Client
+
+api_key = os.getenv("GEMINI_API_KEY2") or os.getenv("GEMINI_API_KEY")
+
+print("🔍 Explanation API Key Exists:", bool(api_key))
+
+client = genai.Client(api_key=api_key)
 
 # GEMINI EXPLANATION + ROADMAP
 def generate_explanation_llm(user_skills, role, skill_gap):
@@ -39,13 +47,15 @@ Return ONLY JSON in this format:
 """
 
     try:
-        model = genai.GenerativeModel("gemini-pro")
 
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=prompt
+        )
 
         content = response.text.strip()
 
-        # Gemini sometimes returns ```json blocks → clean it
+        # Clean markdown json blocks
         if "```" in content:
             content = content.split("```")[1]
             content = content.replace("json", "").strip()
@@ -53,12 +63,13 @@ Return ONLY JSON in this format:
         return json.loads(content)
 
     except Exception as e:
-        # -------------------------
-        # FALLBACK
-        # -------------------------
+
+        print("Gemini explanation error:", e)
+
         return {
             "why": f"You are a good fit for {role['title']} based on your skills.",
             "roadmap": [
-                f"Learn {tech}" for tech in skill_gap.get("missing_technologies", [])[:3]
+                f"Learn {tech}"
+                for tech in skill_gap.get("missing_technologies", [])[:3]
             ]
         }
