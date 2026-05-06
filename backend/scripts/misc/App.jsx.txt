@@ -18,7 +18,7 @@ useEffect(() => {
     .then(data => setQuestions(data));
 }, []);
 
-// ─── Chatbot system prompt (mirrors chatbot.py) ──────────────────────────────
+// ─── Chatbot system prompt (mirrors chatbot.py) ──────────
 const CHATBOT_SYSTEM_PROMPT = `You are SkillMatch Assistant — an expert IT career advisor embedded in SkillMatch 2.0.
 
 Your role:

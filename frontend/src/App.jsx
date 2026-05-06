@@ -13,11 +13,11 @@ import Results from "./pages/Results";
 
 function App() {
 
-  // ── Navigation State ───────────────────────────────────────────────
+  // ── Navigation State ───────
   const [page, setPage] = useState("home");   // home | features | knowmore
   const [step, setStep] = useState("home");   // survey | results | chatbot | roadmap[cite: 2]
 
-  // ── Data State ─────────────────────────────────────────────────────
+  // ── Data State ─────
   const [recs, setRecs] = useState(null);
 
   const [currentUser, setCurrentUser] = useState(() => {
@@ -32,7 +32,7 @@ function App() {
 
   const [showAuth, setShowAuth] = useState(false);
 
-  // ── Auth Handlers ──────────────────────────────────────────────────
+  // ── Auth Handlers ──
   const handleLogin = (user) => {
     if (user && user.user_id) {
       localStorage.setItem("sm_user", JSON.stringify(user));
@@ -52,7 +52,7 @@ function App() {
     setPage("home");
   };
 
-  // ── Auth Guard ─────────────────────────────────────────────────────
+  // ── Auth Guard ─────
   const requireLogin = () => {
     if (!userId) {
       setShowAuth(true);
@@ -61,7 +61,7 @@ function App() {
     return true;
   };
 
-  // ── Navigation Controller ──────────────────────────────────────────
+  // ── Navigation Controller ──
   const goTo = (target) => {
     // Features that REQUIRE login
     if (["survey", "chatbot", "roadmap"].includes(target)) {
@@ -72,7 +72,7 @@ function App() {
     setPage("home");
   };
 
-  // ── Feature Rendering ──────────────────────────────────────────────
+  // ── Feature Rendering ──────
   if (step === "survey") {
     return (
       <Survey

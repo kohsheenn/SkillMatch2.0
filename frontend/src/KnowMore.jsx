@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import "./KnowMore.css";
 
-// ── reusable mini components ──────────────────────────────────────────────────
+// ── reusable mini components ──
 
 function ProgressBar({ label, value, pct, highlight }) {
   return (

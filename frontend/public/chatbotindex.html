@@ -299,20 +299,20 @@
 
 </div></body></html>
 <script>
-// ─────────────────────────────────────────────
+// ─────
 // CONFIG — your Gemini API key is pre-loaded
-// ─────────────────────────────────────────────
+// ─────
 const GEMINI_KEY = 'AIzaSyDQhlRZuKy70FFtMOXEtMoGp3nMHipJ8W0';
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${GEMINI_KEY}`;
-// ─────────────────────────────────────────────
+// ─────
 // STATE
-// ─────────────────────────────────────────────
+// ─────
 let OCC_DB = null;
 let chatHistory = [];
 
-// ─────────────────────────────────────────────
+// ─────
 // DOM REFS
-// ─────────────────────────────────────────────
+// ─────
 const msgsEl   = document.getElementById('msgs');
 const inputEl  = document.getElementById('user-input');
 const sendBtn  = document.getElementById('send-btn');
@@ -320,9 +320,9 @@ const dbDot    = document.getElementById('db-dot');
 const dbStatus = document.getElementById('db-status');
 const statusTxt= document.getElementById('status-text');
 
-// ─────────────────────────────────────────────
+// ─────
 // LOAD DATABASE
-// ─────────────────────────────────────────────
+// ─────
 async function loadDB() {
   try {
     const res = await fetch('./skill_db.json');
@@ -335,9 +335,9 @@ async function loadDB() {
   }
 }
 
-// ─────────────────────────────────────────────
+// ─────
 // OCCUPATION SEARCH (fuzzy)
-// ─────────────────────────────────────────────
+// ─────
 function findOccupations(query, limit = 5) {
   if (!OCC_DB) return [];
   const q = query.toLowerCase().trim();
@@ -382,9 +382,9 @@ function buildContext(userMsg) {
   return ctx;
 }
 
-// ─────────────────────────────────────────────
+// ─────
 // DETECT SKILL/ROLE QUERIES
-// ─────────────────────────────────────────────
+// ─────
 function isCareerQuery(text) {
   const t = text.toLowerCase();
   return /\b(role|job|career|occupation|position|work as|become a|analyst|engineer|developer|manager|designer|consultant|scientist|specialist|officer|director|coordinator|technician|architect|accountant|nurse|teacher|lawyer|doctor)\b/.test(t)
@@ -394,9 +394,9 @@ function isCareerQuery(text) {
       || /\b(ba|pm|ux|ui|qa|hr|cto|cfo|ceo|devops|ml|ai)\b/.test(t);
 }
 
-// ─────────────────────────────────────────────
+// ─────
 // CALL GEMINI
-// ─────────────────────────────────────────────
+// ─────
 async function callGemini(userMsg) {
   const dbCtx = isCareerQuery(userMsg) ? buildContext(userMsg) : '';
 
@@ -437,9 +437,9 @@ Guidelines:
   return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received.';
 }
 
-// ─────────────────────────────────────────────
+// ─────
 // RENDER HELPERS
-// ─────────────────────────────────────────────
+// ─────
 function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
@@ -492,9 +492,9 @@ function removeTyping() {
   if (t) t.remove();
 }
 
-// ─────────────────────────────────────────────
+// ─────
 // SEND MESSAGE
-// ─────────────────────────────────────────────
+// ─────
 async function sendMessage(text) {
   text = text.trim();
   if (!text) return;
@@ -529,17 +529,17 @@ function quickSend(text) {
   sendMessage(text);
 }
 
-// ─────────────────────────────────────────────
+// ─────
 // EVENT LISTENERS
-// ─────────────────────────────────────────────
+// ─────
 sendBtn.onclick = () => sendMessage(inputEl.value);
 inputEl.onkeydown = (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(inputEl.value); }
 };
 
-// ─────────────────────────────────────────────
+// ─────
 // INIT
-// ─────────────────────────────────────────────
+// ─────
 (async () => {
   await loadDB();
   const count = OCC_DB ? OCC_DB.length.toLocaleString() : 'N/A';

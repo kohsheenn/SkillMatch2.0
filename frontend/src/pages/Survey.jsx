@@ -24,7 +24,7 @@ export default function Survey({ goTo }) {
       });
   }, []);
 
-  // ── Guard: nothing loaded yet ──────────────────────────────────────────────
+  // ── Guard: nothing loaded yet ──────
   if (error) {
     return (
       <div className="survey-card glass" style={{ textAlign: "center" }}>
@@ -58,7 +58,7 @@ export default function Survey({ goTo }) {
 
   const q = questions[current];
 
-  // ── Handlers ───────────────────────────────────────────────────────────────
+  // ── Handlers ───────────────
   const handleOptionToggle = (questionId, optionId) => {
     setAnswers(prev => {
       const existing = prev[questionId] || [];
@@ -126,7 +126,7 @@ export default function Survey({ goTo }) {
   const isLast = current === questions.length - 1;
   const progress = ((current + 1) / questions.length) * 100;
 
-  // ── Render ─────────────────────────────────────────────────────────────────
+  // ── Render ─────────────────
   return (
     <div className="survey-card glass">
 

@@ -4,7 +4,7 @@ import os
 import json
 import time
 import random
-from google import genai
+import google.generativeai as genai
 
 load_dotenv()
 

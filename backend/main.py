@@ -13,7 +13,7 @@ from db import get_connection
 from scripts import chatbot as chatbot_script
 
 
-# ── Lifespan: boot RL model ───────────────────────────────────────────────────
+# ── Lifespan: boot RL model ───
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("🧠 Initializing RL Model (LinUCB)…")

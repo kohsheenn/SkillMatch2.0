@@ -1,40 +1,31 @@
 #!/usr/bin/env python3
 """
-SkillMatch Local Server
-Run this to start the chatbot at http://localhost:8000
+SkillMatch - Start Backend
+Run from inside backend/ folder:
+  source SM/bin/activate
+  python3 scripts/start.py
 """
-import http.server
-import socketserver
-import webbrowser
-import os
+import subprocess
 import sys
+import os
+from pathlib import Path
 
-PORT = 8000
-
-# Make sure we're in the right directory
-script_dir = os.path.dirname(os.path.abspath(__file__))
-os.chdir(script_dir)
-
-# Check skill_db.json exists
-if not os.path.exists('skill_db.json'):
-    print("ERROR: skill_db.json not found in this folder!")
-    print("Make sure skill_db.json is in the same folder as this script.")
-    sys.exit(1)
+# Always run uvicorn from the backend/ directory
+backend_dir = Path(__file__).parent.parent
+os.chdir(backend_dir)
 
 print("=" * 50)
-print("  SkillMatch Assistant")
+print("  SkillMatch 2.0 Backend")
 print("=" * 50)
-print(f"  Starting server on http://localhost:{PORT}")
-print(f"  Opening browser automatically...")
+print(f"  Working dir : {backend_dir}")
+print(f"  Starting    : http://127.0.0.1:8000")
 print(f"  Press Ctrl+C to stop")
 print("=" * 50)
 
-Handler = http.server.SimpleHTTPRequestHandler
-Handler.log_message = lambda *args: None  # Suppress logs
-
-with socketserver.TCPServer(("", PORT), Handler) as httpd:
-    webbrowser.open(f"http://localhost:{PORT}")
-    try:
-        httpd.serve_forever()
-    except KeyboardInterrupt:
-        print("\n  Server stopped.")
+subprocess.run([
+    sys.executable, "-m", "uvicorn",
+    "main:app",
+    "--reload",
+    "--host", "127.0.0.1",
+    "--port", "8000"
+])

@@ -4,7 +4,7 @@ import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import "./Roadmap.css";
 
-// ── Track → colour (mirrors context_builder.py TRACKS) ───────────────────────
+// ── Track → colour (mirrors context_builder.py TRACKS) ───
 const TRACK_COLORS = {
   backend:          "#6366f1",
   frontend:         "#06b6d4",
@@ -203,7 +203,7 @@ export default function Roadmap({ setStep, userId }) {
     }
   };
 
-  // ── Progress calculation ─────────────────────────────────────────────────────
+  // ── Progress calculation ─────
   const allTasks  = Object.values(roadmapData || {}).flat();
   const doneTasks = allTasks.filter(t => t.completed).length;
   const pct       = allTasks.length ? Math.round((doneTasks / allTasks.length) * 100) : 0;

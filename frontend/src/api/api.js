@@ -36,7 +36,7 @@ export const submitSurvey = (user_id, option_ids) =>
 export const getRecommendations = (user_id) =>
   fetch(`${BASE}/recommend/${user_id}`).then(handle);
 
-// ── DATA LISTS (for Roadmap form) ─────────────────────────────────────────────
+// ── DATA LISTS (for Roadmap form) ─────
 export const getRolesList = () =>
   fetch(`${BASE}/roles-list`).then(handle);
 
