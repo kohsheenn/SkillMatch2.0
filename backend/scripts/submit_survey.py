@@ -49,7 +49,7 @@ def save_user_responses(user_id: int, option_ids: List[int]):
             """, (user_id, option_id))
 
         conn.commit()
-        print(f"✅ Saved {len(option_ids)} responses for user_id={user_id}")
+        print(f" Saved {len(option_ids)} responses for user_id={user_id}")
 
     except Exception as e:
         conn.rollback()

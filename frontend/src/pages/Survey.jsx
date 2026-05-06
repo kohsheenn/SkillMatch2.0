@@ -28,7 +28,7 @@ export default function Survey({ goTo }) {
   if (error) {
     return (
       <div className="survey-card glass" style={{ textAlign: "center" }}>
-        <p style={{ color: "#f87171", fontSize: "1.1rem" }}>⚠️ Could not load survey</p>
+        <p style={{ color: "#f87171", fontSize: "1.1rem" }}> Could not load survey</p>
         <p style={{ opacity: 0.6, marginTop: 8 }}>{error}</p>
         <p style={{ opacity: 0.5, marginTop: 4, fontSize: "0.85rem" }}>
           Make sure your backend is running at <code>http://localhost:8000</code>

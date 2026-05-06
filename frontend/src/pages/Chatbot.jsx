@@ -49,7 +49,7 @@ function Chatbot({ setStep, userId }) {
       const res = await sendChatMessage(trimmed, history);
       setMessages([...newMsgs, { role: "bot", text: res.reply }]);
     } catch (err) {
-      setMessages([...newMsgs, { role: "bot", text: "⚠️ Error connecting to AI." }]);
+      setMessages([...newMsgs, { role: "bot", text: " Error connecting to AI." }]);
     } finally {
       setLoading(false);
     }

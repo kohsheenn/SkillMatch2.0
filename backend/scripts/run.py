@@ -21,7 +21,7 @@ def run_onet_pipeline():
         print("\nO*NET ingestion completed successfully")
 
     except Exception as e:
-        print("\n❌ ERROR during ingestion:")
+        print("\n ERROR during ingestion:")
         print(e)
 
     finally:

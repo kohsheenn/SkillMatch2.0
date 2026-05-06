@@ -28,7 +28,7 @@ function Features({ setPage, setStep, goTo }) {
   const handleClick = async (action) => {
     setAnimate(true);
 
-    // ✅ FIX: Use else-if for all branches so only one fires
+    //  FIX: Use else-if for all branches so only one fires
     if (action === "survey") {
       setTimeout(() => {
         goTo("survey");

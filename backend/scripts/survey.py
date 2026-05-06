@@ -184,4 +184,4 @@ conn.commit()
 cur.close()
 conn.close()
 
-print("✅ Survey seeded successfully")
+print(" Survey seeded successfully")

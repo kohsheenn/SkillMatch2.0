@@ -198,7 +198,7 @@ def get_survey():
         return list(survey_map.values())
 
     except Exception as e:
-        print("❌ Survey fetch error:", e)
+        print(" Survey fetch error:", e)
         raise HTTPException(status_code=500, detail=str(e))
 
     finally:

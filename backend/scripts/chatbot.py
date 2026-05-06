@@ -21,28 +21,28 @@ def init_gemini():
     api_key = os.getenv("GEMINI_API_KEY3")
 
     if not api_key:
-        print("❌ No Gemini API key found in backend/scripts/.env")
+        print(" No Gemini API key found in backend/scripts/.env")
         print(f"   Keys present: {[k for k in os.environ if 'GEMINI' in k]}")
         return None
 
     try:
         from google import genai
         client = genai.Client(api_key=api_key)
-        print(f"✅ Gemini initialized (key: {api_key[:8]}...)")
+        print(f" Gemini initialized (key: {api_key[:8]}...)")
         return client
 
     except ImportError:
-        print("❌ google-genai not installed.")
+        print(" google-genai not installed.")
         print("   Run: source SM/bin/activate && pip install google-genai")
         return None
     except Exception as e:
-        print(f"❌ Gemini init failed: {e}")
+        print(f" Gemini init failed: {e}")
         return None
 
 
 def ask_llm(client, system_prompt, message, history=None):
     if client is None:
-        return "⚠️ AI not connected. Check GEMINI_API_KEY2 in backend/scripts/.env"
+        return " AI not connected. Check GEMINI_API_KEY2 in backend/scripts/.env"
 
     try:
         from google.genai import types
@@ -75,5 +75,5 @@ def ask_llm(client, system_prompt, message, history=None):
         return response.text
 
     except Exception as e:
-        print(f"❌ Gemini call failed: {e}")
+        print(f" Gemini call failed: {e}")
         return f"Gemini error: {str(e)}"

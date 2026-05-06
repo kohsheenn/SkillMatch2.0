@@ -19,16 +19,16 @@ def _get_client():
         from google import genai
         api_key = os.getenv("GEMINI_API_KEY2") or os.getenv("GEMINI_API_KEY")
         if not api_key:
-            print("⚠️  Explanation: No Gemini API key found in scripts/.env")
+            print("  Explanation: No Gemini API key found in scripts/.env")
             return None
         _client = genai.Client(api_key=api_key)
-        print(f"✅ Explanation Gemini ready (key: {api_key[:8]}...)")
+        print(f" Explanation Gemini ready (key: {api_key[:8]}...)")
         return _client
     except ImportError:
-        print("⚠️  Run: pip install google-genai")
+        print("  Run: pip install google-genai")
         return None
     except Exception as e:
-        print(f"⚠️  Explanation Gemini init error: {e}")
+        print(f"  Explanation Gemini init error: {e}")
         return None
 
 
@@ -89,7 +89,7 @@ Return ONLY valid JSON — no markdown, no explanation:
         return json.loads(content)
 
     except Exception as e:
-        print(f"⚠️  Explanation error: {e}")
+        print(f"  Explanation error: {e}")
         return {
             "why": f"You are a strong fit for {role['title']} based on your existing skills and interests.",
             "roadmap": [

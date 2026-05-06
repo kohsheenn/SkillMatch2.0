@@ -272,7 +272,7 @@ def build_dynamic_layer():
     save_to_db(conn, classified)
 
     conn.close()
-    print("\n✅ Dynamic IT layer built successfully!")
+    print("\n Dynamic IT layer built successfully!")
 
 if __name__ == "__main__":
     build_dynamic_layer()

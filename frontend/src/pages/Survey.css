@@ -50,7 +50,7 @@
   opacity: 0.5;
 }
 
-/* Add to Survey.css */
+
 .survey-card.glass {
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(20px);

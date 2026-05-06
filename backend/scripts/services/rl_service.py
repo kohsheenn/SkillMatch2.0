@@ -13,7 +13,7 @@ def _ensure_model(n_features: int = N_FEATURES) -> LinUCB:
     global linucb_model
     if linucb_model is None:
         linucb_model = LinUCB(n_features=n_features, alpha=1.0)
-        print(f"✅ LinUCB model initialized (n_features={n_features})")
+        print(f" LinUCB model initialized (n_features={n_features})")
     return linucb_model
 
 
@@ -21,7 +21,7 @@ def init_model(n_features: int = N_FEATURES):
     """Explicit initialization — call once at app startup from main.py."""
     global linucb_model
     linucb_model = LinUCB(n_features=n_features, alpha=1.0)
-    print(f"✅ RL Model Ready (n_features={n_features})")
+    print(f" RL Model Ready (n_features={n_features})")
 
 
 def rank_roles_with_rl(user, roles, context_builder):
@@ -46,7 +46,7 @@ def rank_roles_with_rl(user, roles, context_builder):
             vec = context_builder(user, r)
             context_vectors.append(np.array(vec, dtype=float))
         except Exception as e:
-            print(f"⚠️  context_builder failed for role '{r.get('title')}': {e}")
+            print(f"  context_builder failed for role '{r.get('title')}': {e}")
             # Fall back to zero vector so ranking still works
             context_vectors.append(np.zeros(N_FEATURES, dtype=float))
 
@@ -61,7 +61,7 @@ def rank_roles_with_rl(user, roles, context_builder):
     # Re-init if stored model has wrong dimension (e.g. after a code change)
     if model.n_features != detected_dim:
         print(
-            f"⚠️  LinUCB dimension mismatch "
+            f"  LinUCB dimension mismatch "
             f"(model={model.n_features}, context={detected_dim}). Re-initializing."
         )
         init_model(n_features=detected_dim)
@@ -70,7 +70,7 @@ def rank_roles_with_rl(user, roles, context_builder):
     try:
         scores = model.predict(context_vectors)
     except Exception as e:
-        print(f"⚠️  LinUCB predict failed: {e}. Returning roles unranked.")
+        print(f"  LinUCB predict failed: {e}. Returning roles unranked.")
         return roles
 
     ranked = sorted(zip(roles, scores), key=lambda x: x[1], reverse=True)
@@ -89,4 +89,4 @@ def update_model(context_vector, reward: float):
     try:
         model.update(np.array(context_vector, dtype=float), reward)
     except Exception as e:
-        print(f"⚠️  LinUCB update failed: {e}")
+        print(f"  LinUCB update failed: {e}")

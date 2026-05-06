@@ -726,7 +726,7 @@ ONLY RETURN JSON."""
         return roadmap
 
     except Exception as e:
-        print(f"⚠️  Gemini enrichment failed ({e}) — using blueprint directly")
+        print(f"  Gemini enrichment failed ({e}) — using blueprint directly")
         return blueprint_to_roadmap(enriched_blueprint)
 
 
