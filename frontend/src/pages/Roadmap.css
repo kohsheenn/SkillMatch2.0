@@ -12,23 +12,20 @@
   box-sizing: border-box;
   font-family: 'Commissioner', sans-serif;
   color: #e6edf3;
-  /* allow the roadmap area to scroll smoothly on desktop and mobile */
-  max-height: calc(100vh - 0px);
-  overflow-y: auto;
+  /* scrolling behavior adjusted to allow natural page scroll and avoid clipping */
+  overflow-x: hidden;
+  overflow-y: visible;
   -webkit-overflow-scrolling: touch; /* iOS momentum scroll */
   overscroll-behavior: contain;
 }
 
 /* Full-screen fixed layout when viewing a generated roadmap */
 .rm-wrapper.roadmap-view {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
   width: 100%;
-  max-width: none;
-  padding: 100px 28px 40px; /* leave room for any fixed nav */
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 100px 32px 80px;
   box-sizing: border-box;
-  background: transparent;
-  z-index: 1500;
 }
 
 .rm-back-btn {
@@ -44,6 +41,39 @@
   transition: 0.2s;
   z-index: 100;
   backdrop-filter: blur(10px);
+}
+
+/* Responsive tweaks for smaller screens */
+@media (max-width: 768px) {
+
+  .rm-bubbles {
+    padding-left: 0;
+    justify-content: center;
+  }
+
+  .rm-bubble {
+    width: 100%;
+    min-height: auto;
+  }
+
+  .rm-phase-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rm-phase-bar-wrap {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .rm-roadmap-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rm-wrapper {
+    padding: 80px 16px;
+  }
 }
 .rm-back-btn:hover { background: rgba(255,255,255,0.16); transform: scale(1.04); }
 

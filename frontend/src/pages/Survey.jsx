@@ -56,7 +56,11 @@ export default function Survey({ goTo }) {
     );
   }
 
-  const q = questions[current];
+  const q = questions[current] || {
+  id: -1,
+  question: "",
+  options: [],
+};
 
   // ── Handlers ───────────────
   const handleOptionToggle = (questionId, optionId) => {
@@ -81,7 +85,7 @@ export default function Survey({ goTo }) {
   const handleSubmit = async () => {
     // Try every key your login flow might use
     let user = null;
-    for (const key of ["user", "currentUser", "auth", "session"]) {
+  for (const key of ["sm_user", "user", "currentUser", "auth", "session"]) {
       const raw = localStorage.getItem(key);
       if (raw) { try { user = JSON.parse(raw); break; } catch {} }
     }
@@ -101,7 +105,9 @@ export default function Survey({ goTo }) {
 
     setSubmitting(true);
     try {
-      const option_ids = Object.values(answers).flat();
+      const option_ids = Object.values(answers)
+      .flat()
+      .filter(id => typeof id === "number" && id > 100);
       const res = await fetch("http://localhost:8000/submit-survey", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -110,11 +116,23 @@ export default function Survey({ goTo }) {
       if (!res.ok) throw new Error(`Submit failed: ${res.status}`);
 
       // Navigate — works with both react-router and prop-based routing
-      if (goTo) {
-        goTo("results");
-      } else {
-        window.location.href = "/results";
-      }
+      const recRes = await fetch(
+  `http://localhost:8000/recommend/${user_id}`
+);
+
+const recData = await recRes.json();
+
+console.log("Recommendations:", recData);
+
+if (setRecs) {
+  setRecs(recData.recommendations || []);
+}
+
+if (goTo) {
+  goTo("results");
+} else {
+  window.location.href = "/results";
+}
     } catch (err) {
       alert("Submission failed: " + err.message);
     } finally {
@@ -159,7 +177,7 @@ export default function Survey({ goTo }) {
       </h2>
 
       {/* SCALE QUESTION */}
-      {q.options.length === 0 ? (
+      {(q.options || []).length === 0 ? (
         <div className="scale-container">
           <div className="scale-buttons-row">
             {[1, 2, 3, 4, 5].map(val => (

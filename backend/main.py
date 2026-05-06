@@ -42,16 +42,17 @@ app.add_middleware(
 
 @app.post("/auth/signup")
 def signup(payload: dict):
-    email    = payload.get("email")
+    email = payload.get("email")
     password = payload.get("password")
-    name     = payload.get("name", "New User")
+    name = payload.get("name", "New User")
 
     if not email or not password:
         raise HTTPException(status_code=400, detail="email and password required")
 
     pw_hash = hashlib.sha256(password.encode()).hexdigest()
+
     conn = get_connection()
-    cur  = conn.cursor()
+    cur = conn.cursor()
 
     try:
         cur.execute("""
@@ -61,6 +62,7 @@ def signup(payload: dict):
                 password_hash TEXT NOT NULL
             )
         """)
+
         cur.execute("""
             INSERT INTO users (email, password_hash)
             VALUES (%s, %s)
@@ -69,71 +71,139 @@ def signup(payload: dict):
         """, (email, pw_hash))
 
         row = cur.fetchone()
+
         if row:
             user_id = row[0]
         else:
-            cur.execute("SELECT id FROM users WHERE email=%s", (email,))
+            cur.execute(
+                "SELECT id FROM users WHERE email=%s",
+                (email,)
+            )
             user_id = cur.fetchone()[0]
 
         conn.commit()
-        return {"token": "session_active", "user": {"user_id": user_id, "email": email, "name": name}}
+
+        user_data = {
+            "id": user_id,
+            "user_id": user_id,
+            "email": email,
+            "name": name,
+        }
+
+        return {
+            "token": "session_active",
+            "user": user_data,
+
+            # IMPORTANT:
+            # makes old frontend parsers work too
+            "id": user_id,
+            "user_id": user_id,
+        }
+
     finally:
+        cur.close()
         conn.close()
 
 
 @app.post("/auth/login")
 def login(payload: dict):
-    email    = payload.get("email")
+    email = payload.get("email")
     password = payload.get("password")
 
     if not email or not password:
         raise HTTPException(status_code=400, detail="email and password required")
 
     pw_hash = hashlib.sha256(password.encode()).hexdigest()
+
     conn = get_connection()
-    cur  = conn.cursor()
+    cur = conn.cursor()
 
     try:
-        cur.execute("SELECT id, password_hash, email FROM users WHERE email=%s", (email,))
+        cur.execute("""
+            SELECT id, password_hash, email
+            FROM users
+            WHERE email = %s
+        """, (email,))
+
         row = cur.fetchone()
 
         if not row or row[1] != pw_hash:
-            raise HTTPException(status_code=401, detail="Invalid credentials")
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid credentials"
+            )
+
+        user_id = row[0]
+
+        user_data = {
+            "id": user_id,
+            "user_id": user_id,
+            "email": row[2],
+            "name": email.split("@")[0],
+        }
 
         return {
             "token": "session_active",
-            "user": {
-                "user_id": row[0],
-                "email": row[2],
-                "name": email.split("@")[0],
-            },
+            "user": user_data,
+
+            # compatibility fields
+            "id": user_id,
+            "user_id": user_id,
         }
+
     finally:
+        cur.close()
         conn.close()
 
 # ══
 @app.get("/survey")
 def get_survey():
     conn = get_connection()
-    cur  = conn.cursor()
-    cur.execute("""
-        SELECT q.id, q.question, so.id, so.option_text
-        FROM survey_questions q
-        LEFT JOIN survey_options so ON q.id = so.question_id
-        ORDER BY q.id
-    """)
-    rows = cur.fetchall()
-    conn.close()
+    cur = conn.cursor()
 
-    survey = {}
-    for q_id, question, opt_id, opt_text in rows:
-        if q_id not in survey:
-            # ✅ FIX: Explicitly add 'id' so Survey_2.jsx can find it
-            survey[q_id] = {"id": q_id, "question": question, "options": []}
-        if opt_id is not None:
-            survey[q_id]["options"].append({"id": opt_id, "label": opt_text})
+    try:
+        cur.execute("""
+            SELECT
+                q.id,
+                q.question,
+                so.id,
+                so.option_text
+            FROM survey_questions q
+            LEFT JOIN survey_options so
+            ON q.id = so.question_id
+            ORDER BY q.id, so.id
+        """)
 
-    return list(survey.values())
+        rows = cur.fetchall()
+
+        survey_map = {}
+
+        for q_id, question, opt_id, opt_text in rows:
+
+            if q_id not in survey_map:
+                survey_map[q_id] = {
+                    "id": q_id,
+                    "question": question,
+                    "options": []
+                }
+
+            # IMPORTANT:
+            # scale questions have NO options
+            if opt_id is not None:
+                survey_map[q_id]["options"].append({
+                    "id": opt_id,
+                    "label": opt_text
+                })
+
+        return list(survey_map.values())
+
+    except Exception as e:
+        print("❌ Survey fetch error:", e)
+        raise HTTPException(status_code=500, detail=str(e))
+
+    finally:
+        cur.close()
+        conn.close()
 
 @app.post("/submit-survey")
 def submit_survey(data: SurveySubmission):

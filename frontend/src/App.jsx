@@ -18,7 +18,7 @@ function App() {
   const [step, setStep] = useState("home");   // survey | results | chatbot | roadmap[cite: 2]
 
   // ── Data State ─────
-  const [recs, setRecs] = useState(null);
+  const [recs, setRecs] = useState([]);
 
   const [currentUser, setCurrentUser] = useState(() => {
     const u = localStorage.getItem("sm_user");
@@ -76,10 +76,11 @@ function App() {
   if (step === "survey") {
     return (
       <Survey
-        setStep={setStep}
-        setRecs={setRecs}
-        userId={userId}
-      />
+      goTo={goTo}
+      setStep={setStep}
+      setRecs={setRecs}
+      userId={userId}
+    />
     );
   }
 

@@ -20,7 +20,7 @@ function Chatbot({ setStep, userId }) {
     setMessages([
       {
         role: "bot",
-        text: `👋 Hi! I'm your **SkillMatch Assistant** — powered by Gemini AI and an ESCO database of 3,043 occupations.\n\nI can help you with:\n• **Role → Skills**: "What skills do I need for a Business Analyst role?"\n• **Skills → Roles**: "I know Python, SQL, and Power BI — what roles suit me?"\n• **Career transitions**: "I'm a BA, what roles can I move to?"\n• **General questions**: Anything else you'd like to know!\n\nTry one of the suggestions below, or type your own question.`
+        text: `👋 Hi! I'm your **SkillMatch Assistant** — powered by Gemini AI and an ONETdatabase of 3,043 occupations.\n\nI can help you with:\n• **Role → Skills**: "What skills do I need for a Business Analyst role?"\n• **Skills → Roles**: "I know Python, SQL, and Power BI — what roles suit me?"\n• **Career transitions**: "I'm a BA, what roles can I move to?"\n• **General questions**: Anything else you'd like to know!\n\nTry one of the suggestions below, or type your own question.`
       },
     ]);
   }, []);

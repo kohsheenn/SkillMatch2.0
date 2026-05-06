@@ -63,6 +63,73 @@ export default function Roadmap({ setStep, userId }) {
       ]));
   }, []);
 
+
+  // If user clicked "Generate Roadmap" from Results, load that selection
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("selected_role");
+      if (!saved) return;
+      const roleData = JSON.parse(saved);
+
+      // attempt to set the selected role fields
+      if (roleData) {
+        // Role in Results may be named `role` (string) or may contain an `id`/`occ_id`.
+        // Try to find a matching role from loaded `roles` list; otherwise set selectedRoleId to empty
+        const match = roles.find(r =>
+          r.title?.toLowerCase() === (roleData.role || "").toLowerCase()
+          || String(r.id) === String(roleData.id || roleData.occ_id || roleData.role_id || "")
+        );
+
+        if (match) {
+          setSelectedRoleId(match.id);
+        }
+
+        setRoleTitle(roleData.role || match?.title || "");
+        setRoleTrack(roleData.track || "");
+
+        // Populate skills from the saved role's skill_gap
+        setSkills(roleData.skill_gap?.missing_skills || []);
+
+        // If a role title exists, auto-generate the roadmap for convenience
+        // Note: we only auto-generate if roles list or selectedRoleId is available
+        (async () => {
+          try {
+            if (roleData.id || roleData.occ_id || match) {
+              const roleId = roleData.id || roleData.occ_id || match?.id || selectedRoleId;
+              if (roleId) {
+                setLoading(true);
+                const result = await generateRoadmap(userId, roleId, roleData.skill_gap?.missing_skills || [], roleData.skill_gap?.missing_technologies || []);
+
+                const grouped = {};
+                (result.roadmap || []).forEach(section => {
+                  grouped[section.topic] = section.tasks.map(t => ({
+                    task:      t.task,
+                    duration:  t.duration,
+                    completed: false,
+                  }));
+                });
+
+                setRoadmapData(grouped);
+                setSkillGap(result.skill_gap || null);
+                setRoleTitle(result.role || roleData.role || "");
+                setRoleTrack(result.track || roleData.track || "");
+                setView("roadmap");
+              }
+            }
+          } catch (e) {
+            console.warn("Auto-generate roadmap failed:", e);
+          } finally {
+            setLoading(false);
+            // remove saved role to avoid repeated auto-generation
+            try { localStorage.removeItem("selected_role"); } catch (e) {}
+          }
+        })();
+      }
+    } catch (e) {
+      console.warn("Could not parse selected_role from localStorage:", e);
+    }
+  }, [roles]);
+
   // ── Helpers ──
   const toggleSkill = (id) =>
     setSelectedSkills(prev =>

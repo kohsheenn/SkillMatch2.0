@@ -386,7 +386,7 @@ export default function App() {
                     {r.skill_gap?.missing_skills?.length > 0 && (
                       <div className="rec-gap">
                         <span className="gap-label">Missing skills:</span>
-                        {r.skill_gap.missing_skills.map((s, j) => <span key={j} className="gap-tag">{s}</span>)}
+                        {(r.skill_gap?.missing_skills || []).map((s, j) => <span key={j} className="gap-tag">{s}</span>)}
                       </div>
                     )}
                     {r.skill_gap?.missing_technologies?.length > 0 && (
