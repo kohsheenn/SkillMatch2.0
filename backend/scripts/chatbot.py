@@ -18,7 +18,7 @@ Be concise, specific, and actionable. Use bullet points where helpful."""
 
 
 def init_gemini():
-    api_key = os.getenv("GEMINI_API_KEY2") or os.getenv("GEMINI_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY3")
 
     if not api_key:
         print("❌ No Gemini API key found in backend/scripts/.env")
@@ -63,7 +63,7 @@ def ask_llm(client, system_prompt, message, history=None):
         )
 
         response = client.models.generate_content(
-            model="gemini-1.5-flash",
+            model="gemini-2.0-latest",
             config=types.GenerateContentConfig(
                 system_instruction=system_prompt or SYSTEM_PROMPT,
                 max_output_tokens=1024,
