@@ -1,6 +1,3 @@
-# SkillMatch 2.0 — README.md
-
-````markdown
 # SkillMatch 2.0 🚀
 ### AI-Powered Career Recommendation & Skill Gap Analysis Platform
 
@@ -122,7 +119,7 @@ Skill Gap Analysis
 Adaptive Roadmap Generation
     ↓
 Gemini AI Enrichment
-````
+```
 
 ---
 
@@ -224,17 +221,17 @@ Ensure PostgreSQL is running.
 
 Create required tables:
 
-* users
-* survey_questions
-* survey_options
-* user_responses
-* skills
-* technologies
-* roles
-* role_skills
-* role_technologies
-* user_roadmap
-* dynamic_it_roles
+- users
+- survey_questions
+- survey_options
+- user_responses
+- skills
+- technologies
+- roles
+- role_skills
+- role_technologies
+- user_roadmap
+- dynamic_it_roles
 
 Then seed survey data:
 
@@ -268,45 +265,45 @@ http://127.0.0.1:8000/docs
 
 ## Authentication
 
-| Method | Endpoint       |
-| ------ | -------------- |
-| POST   | `/auth/signup` |
-| POST   | `/auth/login`  |
+| Method | Endpoint |
+|---|---|
+| POST | `/auth/signup` |
+| POST | `/auth/login` |
 
 ## Survey
 
-| Method | Endpoint         |
-| ------ | ---------------- |
-| GET    | `/survey`        |
-| POST   | `/submit-survey` |
+| Method | Endpoint |
+|---|---|
+| GET | `/survey` |
+| POST | `/submit-survey` |
 
 ## Recommendations
 
-| Method | Endpoint               |
-| ------ | ---------------------- |
-| GET    | `/recommend/{user_id}` |
+| Method | Endpoint |
+|---|---|
+| GET | `/recommend/{user_id}` |
 
 ## Roadmap
 
-| Method | Endpoint                      |
-| ------ | ----------------------------- |
-| POST   | `/roadmap/generate/{user_id}` |
-| GET    | `/roadmap/{user_id}`          |
-| POST   | `/roadmap/{user_id}/complete` |
+| Method | Endpoint |
+|---|---|
+| POST | `/roadmap/generate/{user_id}` |
+| GET | `/roadmap/{user_id}` |
+| POST | `/roadmap/{user_id}/complete` |
 
 ## Chatbot
 
 | Method | Endpoint |
-| ------ | -------- |
-| POST   | `/chat`  |
+|---|---|
+| POST | `/chat` |
 
 ## Utility
 
-| Method | Endpoint       |
-| ------ | -------------- |
-| GET    | `/roles-list`  |
-| GET    | `/skills-list` |
-| GET    | `/health`      |
+| Method | Endpoint |
+|---|---|
+| GET | `/roles-list` |
+| GET | `/skills-list` |
+| GET | `/health` |
 
 ---
 
@@ -354,28 +351,28 @@ The recommendation system uses the LinUCB contextual bandit algorithm.
 
 Features used in context vector:
 
-* Skill similarity score
-* Technology similarity score
-* Role track encoding
+- Skill similarity score
+- Technology similarity score
+- Role track encoding
 
 Tracks:
 
-* backend
-* frontend
-* fullstack
-* ai_ml
-* data_science
-* cloud_devops
-* cybersecurity
-* systems
-* networking
-* data_engineering
+- backend
+- frontend
+- fullstack
+- ai_ml
+- data_science
+- cloud_devops
+- cybersecurity
+- systems
+- networking
+- data_engineering
 
 The RL model:
 
-* Updates dynamically after user interactions
-* Balances exploration and exploitation
-* Personalizes recommendations over time
+- Updates dynamically after user interactions
+- Balances exploration and exploitation
+- Personalizes recommendations over time
 
 ---
 
@@ -383,17 +380,17 @@ The RL model:
 
 Roadmaps are generated using:
 
-* Role-specific blueprints
-* Skill dependency ordering
-* AI enrichment using Gemini
+- Role-specific blueprints
+- Skill dependency ordering
+- AI enrichment using Gemini
 
 Each roadmap contains:
 
-* Learning phases
-* Technologies
-* Projects
-* Interview preparation
-* Suggested durations
+- Learning phases
+- Technologies
+- Projects
+- Interview preparation
+- Suggested durations
 
 ---
 
@@ -401,14 +398,13 @@ Each roadmap contains:
 
 The chatbot:
 
-* Uses Gemini API
-* Maintains conversation history
-* Provides:
-
-  * Career advice
-  * Roadmap explanations
-  * Learning suggestions
-  * Industry guidance
+- Uses Gemini API
+- Maintains conversation history
+- Provides:
+  - Career advice
+  - Roadmap explanations
+  - Learning suggestions
+  - Industry guidance
 
 ---
 
@@ -416,43 +412,43 @@ The chatbot:
 
 This project is inspired by:
 
-* Contextual Bandit Recommendation Systems
-* TF-IDF based Job Recommendation
-* O*NET & ESCO Occupational Frameworks
-* Adaptive Personalized Learning Systems
+- Contextual Bandit Recommendation Systems
+- TF-IDF based Job Recommendation
+- O*NET & ESCO Occupational Frameworks
+- Adaptive Personalized Learning Systems
 
 ---
 
 # 👨‍💻 Team Members
 
-| Name            | Contribution                                  |
-| --------------- | --------------------------------------------- |
-| Kohsheen Razdan | UI/UX Design, Survey Research                 |
-| Manayav Vatsal  | Backend Development, API Integration          |
-| Avni Rastogi    | RL Backend, Recommendation Engine Integration |
+| Name | Contribution |
+|---|---|
+| Kohsheen Razdan | UI/UX Design, Survey Research |
+| Manayav Vatsal | Backend Development, API Integration |
+| Avni Rastogi | RL Backend, Recommendation Engine Integration |
 
 ---
 
 # 📚 References
 
-* LinUCB Contextual Bandits
-* ESCO Occupational Dataset
-* O*NET Occupational Framework
-* Scikit-learn Documentation
-* FastAPI Documentation
-* Google Gemini API
+- LinUCB Contextual Bandits
+- ESCO Occupational Dataset
+- O*NET Occupational Framework
+- Scikit-learn Documentation
+- FastAPI Documentation
+- Google Gemini API
 
 ---
 
 # 🚀 Future Enhancements
 
-* Live job market integration
-* GitHub/LeetCode integration
-* Real-time skill tracking
-* Adaptive quizzes
-* Gamified learning
-* Mentor matching
-* Predictive career trend analysis
+- Live job market integration
+- GitHub/LeetCode integration
+- Real-time skill tracking
+- Adaptive quizzes
+- Gamified learning
+- Mentor matching
+- Predictive career trend analysis
 
 ---
 
@@ -465,8 +461,3 @@ Detailed project documentation and methodology are available in the project repo
 # 🏁 Conclusion
 
 SkillMatch 2.0 combines AI, Machine Learning, Reinforcement Learning, and graph-based learning systems to provide intelligent, personalized, and adaptive career guidance for students and aspiring IT professionals.
-
-```
-
-This README is based on your uploaded backend implementation files and project report. :contentReference[oaicite:0]{index=0} :contentReference[oaicite:1]{index=1}
-```
